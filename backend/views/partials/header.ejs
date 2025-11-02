@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- This title will be set by each page -->
+  <title><%= locals.title || "College Transport" %></title>
+  
+  <!-- This is a placeholder for your custom styles.css -->
+  <link rel="stylesheet" href="/css/styles.css">
+  
+  <!-- Leaflet CSS (for maps) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <!-- This style block contains the CSS for your entire site, based on your screenshots -->
+  <style>
+    :root {
+      --primary-blue: #0d6efd;
+      --light-gray: #f8f9fa;
+      --light-blue-bg: #f1f3f5;
+      --text-dark: #212529;
+      --text-light: #6c757d;
+      --white: #ffffff;
+      --border-color: #ced4da;
+    }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+      background-color: var(--light-gray);
+      color: var(--text-dark);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    main {
+      flex-grow: 1;
+    }
+    
+    /* --- Navbar --- */
+    .navbar {
+      background-color: var(--white);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      padding: 1rem 2rem;
+    }
+    .navbar-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .navbar-brand {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary-blue);
+      text-decoration: none;
+    }
+    .navbar-links {
+      display: flex;
+      gap: 1.5rem;
+    }
+    .navbar-links a {
+      text-decoration: none;
+      color: var(--text-dark);
+      font-weight: 500;
+      font-size: 1rem;
+    }
+    .navbar-links a.active {
+      color: var(--primary-blue);
+      font-weight: 600;
+    }
+    .navbar-auth {
+      display: flex;
+      gap: 1rem;
+    }
+    .btn {
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .btn-primary {
+      background-color: var(--primary-blue);
+      color: var(--white);
+    }
+    .btn-secondary {
+      background-color: var(--light-gray);
+      color: var(--text-dark);
+    }
+
+    /* --- Auth Pages (Login/Register) --- */
+    .auth-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4rem 1rem;
+    }
+    .auth-card {
+      background-color: var(--white);
+      padding: 2.5rem;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.07);
+      width: 100%;
+      max-width: 450px;
+      text-align: center;
+    }
+    .auth-card h2 {
+      color: var(--primary-blue);
+      font-weight: 700;
+      font-size: 2rem;
+      margin-bottom: 2rem;
+    }
+    .form-group {
+      text-align: left;
+      margin-bottom: 1.5rem;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      color: #333;
+    }
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background-color: var(--light-blue-bg);
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+    }
+    .auth-button {
+      width: 100%;
+      padding: 0.85rem;
+      border: none;
+      border-radius: 8px;
+      background-color: var(--primary-blue);
+      color: var(--white);
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 1rem;
+    }
+    .auth-links {
+      margin-top: 1.5rem;
+      font-size: 0.9rem;
+    }
+    .auth-links a {
+      color: var(--primary-blue);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    
+    /* --- Page Header --- */
+    .page-header {
+      background-color: var(--primary-blue);
+      color: var(--white);
+      padding: 3rem 1rem;
+      text-align: center;
+    }
+    .page-header h1 {
+      font-size: 2.5rem;
+      font-weight: bold;
+      margin-bottom: 0.5rem;
+    }
+    .page-header p {
+      font-size: 1.25rem;
+      opacity: 0.9;
+    }
+    
+    /* --- General Content --- */
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+    .content-card {
+      background: var(--white);
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+    }
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .table th, .table td {
+      text-align: left;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid #dee2e6;
+    }
+    .table th {
+      background-color: #f8f9fa;
+    }
+
+    /* --- Footer --- */
+    .footer {
+      background-color: var(--white);
+      text-align: center;
+      padding: 1.5rem;
+      margin-top: auto;
+      border-top: 1px solid #e9ecef;
+      color: var(--text-light);
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="navbar-container">
+      <a class="navbar-brand" href="/">🚌 College Transport</a>
+      <div class="navbar-links">
+        <a href="/" class="<%= (page === 'home') ? 'active' : '' %>">Home</a>
+        <a href="/routes" class="<%= (page === 'routes') ? 'active' : '' %>">Routes</a>
+        <a href="/schedules" class="<%= (page === 'schedules') ? 'active' : '' %>">Schedules</a>
+        <a href="/tracking" class="<%= (page === 'track') ? 'active' : '' %>">Live Track</a>
+      </div>
+      <div class="navbar-auth">
+        <% if (!user) { %>
+          <!-- GUEST Users -->
+          <a href="/login" class="btn btn-secondary <%= (page === 'login') ? 'active' : '' %>">Login</a>
+          <a href="/register" class="btn btn-primary <%= (page === 'register') ? 'active' : '' %>">Register</a>
+        <% } else if (user.role === 'admin') { %>
+          <!-- ADMIN Users -->
+          <a href="/admin/dashboard" class="btn btn-primary <%= (page === 'dashboard') ? 'active' : '' %>">Admin Panel</a>
+          <a href="/logout" class="btn btn-secondary">Logout</a>
+        <% } else if (user.role === 'driver') { %>
+          <!-- DRIVER Users -->
+          <a href="/driver/dashboard" class="btn btn-primary <%= (page === 'dashboard') ? 'active' : '' %>">My Dashboard</a>
+          <a href="/logout" class="btn btn-secondary">Logout</a>
+        <% } else { %>
+          <!-- STANDARD Users -->
+          <a href="/profile" class="btn btn-primary <%= (page === 'profile') ? 'active' : '' %>">My Profile</a>
+          <a href="/logout" class="btn btn-secondary">Logout</a>
+        <% } %>
+      </div>
+    </div>
+  </nav>
+
+  <main>

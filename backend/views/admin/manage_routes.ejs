@@ -1,0 +1,57 @@
+<html>
+    <body>
+        <%- include('../partials/header', { user: user, page: 'dashboard' }) %>
+
+<div class="page-header">
+  <h1>Manage Routes</h1>
+  <p>Define new bus routes.</p>
+</div>
+
+<div class="container" style="display: flex; flex-wrap: wrap; gap: 2rem;">
+
+  <!-- Add Route Form -->
+  <div style="flex: 1; min-width: 300px;">
+    <div class="content-card" style="padding: 2.5rem;">
+      <h3 style="font-size: 1.5rem; font-weight: 600; margin-bottom: 1.5rem; color: var(--primary-blue);">Add New Route</h3>
+      <form action="/admin/routes" method="POST">
+        <div class="form-group">
+          <label for="name">Route Name</label>
+          <input type="text" id="name" name="name" required placeholder="e.g., Campus to Kengeri">
+        </div>
+        <button type="submit" class="auth-button">Add Route</button>
+      </form>
+      <p style="font-size: 0.9rem; color: #6c757d; margin-top: 1.5rem;">Note: You can add stops and coordinates by editing the route after it's created.</p>
+    </div>
+  </div>
+
+  <!-- Existing Routes Table -->
+  <div style="flex: 2; min-width: 400px;">
+    <div class="content-card">
+      <h3 style="font-size: 1.5rem; font-weight: 600; margin-bottom: 1.5rem;">Existing Routes</h3>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Stops</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (!routes || routes.length === 0) { %>
+            <tr><td colspan="2">No routes found.</td></tr>
+          <% } else { %>
+            <% routes.forEach(r => { %>
+              <tr>
+                <td><%= r.name %></td>
+                <td><%= r.stops ? r.stops.length : 0 %></td>
+              </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
+    </body>
+</html>
